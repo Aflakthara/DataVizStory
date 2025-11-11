@@ -3,6 +3,7 @@ import { useDropzone } from "react-dropzone";
 import { Upload, File } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
 
 interface UploadZoneProps {
   onFileSelect: (file: File) => void;
@@ -10,14 +11,25 @@ interface UploadZoneProps {
 }
 
 export function UploadZone({ onFileSelect, isUploading }: UploadZoneProps) {
+  const { toast } = useToast();
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
       onFileSelect(acceptedFiles[0]);
     }
   }, [onFileSelect]);
 
+  const onDropRejected = useCallback(() => {
+    toast({
+      title: "Unsupported File Type",
+      description: "Please upload a CSV, Excel (XLSX/XLS), or JSON file.",
+      variant: "destructive",
+    });
+  }, [toast]);
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    onDropRejected,
     accept: {
       'text/csv': ['.csv'],
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
